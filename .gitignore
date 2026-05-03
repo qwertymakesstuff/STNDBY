@@ -1,0 +1,8 @@
+bin/
+obj/
+.buildcheck/
+publish/
+.dotnet-cli/
+*.user
+*.suo
+*.zip
