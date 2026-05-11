@@ -31,6 +31,7 @@ public partial class MainWindow : Window
     private string _lastModuleType = "";
     private double _volumeLevel = 50;
     private bool _isChangingVolume;
+    private bool _isApplyingSettingsControls;
 
     public MainWindow()
     {
@@ -41,6 +42,7 @@ public partial class MainWindow : Window
         _settings = AppSettings.Load();
         _activeModuleIndex = Math.Clamp(_settings.StartModuleIndex, 0, Math.Max(0, _settings.Modules.Count - 1));
         _showHotkeys = _settings.ShowHotkeys;
+        ApplyStartupPreference();
 
         _clockTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         _clockTimer.Tick += (_, _) => RefreshTime();
@@ -52,12 +54,25 @@ public partial class MainWindow : Window
 
         ApplyTheme();
         PopulateThemeSelector();
+        ApplySettingsControls();
         RefreshTime();
         RenderModule();
         _ = RefreshWeatherAsync();
         _ = RefreshMediaAsync();
         RefreshVolume();
         _ = FadeStartupHintAsync();
+
+        Loaded += MainWindow_Loaded;
+    }
+
+    private void MainWindow_Loaded(object sender, RoutedEventArgs e)
+    {
+        if (!_settings.StartFullscreen || _isFullscreen)
+        {
+            return;
+        }
+
+        Dispatcher.BeginInvoke(new Action(ToggleFullscreen), DispatcherPriority.ApplicationIdle);
     }
 
     private void RefreshTime()
@@ -494,6 +509,8 @@ public partial class MainWindow : Window
         SettingsPanel.BorderBrush = Brush(_theme.PanelBorder);
         SettingsTitleText.Foreground = Brush(_theme.Text);
         SettingsHelpText.Foreground = Brush(_theme.MutedText);
+        AutoStartCheckBox.Foreground = Brush(_theme.Text);
+        StartFullscreenCheckBox.Foreground = Brush(_theme.Text);
         StyleThemeSelector();
 
         ClockDateText.FontSize = _theme.DateFontSize;
@@ -969,6 +986,67 @@ public partial class MainWindow : Window
         ApplyTheme();
         ThemeDropdownText.Text = Theme.Load(themePath).Name;
         ThemeDropdownList.Visibility = Visibility.Collapsed;
+    }
+
+    private void AutoStartCheckBox_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_isApplyingSettingsControls)
+        {
+            return;
+        }
+
+        var enabled = AutoStartCheckBox.IsChecked == true;
+
+        try
+        {
+            StartupService.SetEnabled(enabled);
+            _settings.AutoStartOnSystemStart = enabled;
+            _settings.Save();
+            SettingsHelpText.Text = enabled
+                ? "STNDBY will open when Windows starts."
+                : "STNDBY will stay out of Windows startup.";
+        }
+        catch
+        {
+            _isApplyingSettingsControls = true;
+            AutoStartCheckBox.IsChecked = _settings.AutoStartOnSystemStart;
+            _isApplyingSettingsControls = false;
+            SettingsHelpText.Text = "Windows startup could not be changed.";
+        }
+    }
+
+    private void StartFullscreenCheckBox_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_isApplyingSettingsControls)
+        {
+            return;
+        }
+
+        _settings.StartFullscreen = StartFullscreenCheckBox.IsChecked == true;
+        _settings.Save();
+        SettingsHelpText.Text = _settings.StartFullscreen
+            ? "STNDBY will start fullscreen next time."
+            : "STNDBY will start windowed next time.";
+    }
+
+    private void ApplySettingsControls()
+    {
+        _isApplyingSettingsControls = true;
+        AutoStartCheckBox.IsChecked = _settings.AutoStartOnSystemStart;
+        StartFullscreenCheckBox.IsChecked = _settings.StartFullscreen;
+        _isApplyingSettingsControls = false;
+    }
+
+    private void ApplyStartupPreference()
+    {
+        try
+        {
+            StartupService.SetEnabled(_settings.AutoStartOnSystemStart);
+        }
+        catch
+        {
+            _settings.AutoStartOnSystemStart = false;
+        }
     }
 
     private void ToggleFullscreen()

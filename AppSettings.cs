@@ -16,6 +16,8 @@ public sealed class AppSettings
     public string TemperatureUnit { get; set; } = "fahrenheit";
     public int StartModuleIndex { get; set; }
     public bool ShowHotkeys { get; set; } = true;
+    public bool AutoStartOnSystemStart { get; set; }
+    public bool StartFullscreen { get; set; }
     public List<StandbyModule> Modules { get; set; } =
     [
         StandbyModule.Temperature(),

@@ -9,7 +9,14 @@ public partial class App : Application
         var loadingWindow = new LoadingWindow();
         loadingWindow.Show();
 
-        await Task.Delay(1400);
+        var minimumLoadTime = Task.Delay(1400);
+        var updateCheck = loadingWindow.CheckForUpdatesAsync();
+        await Task.WhenAll(minimumLoadTime, updateCheck);
+
+        if (loadingWindow.UpdateResult?.IsUpdateAvailable == true)
+        {
+            await Task.Delay(700);
+        }
 
         var mainWindow = new MainWindow();
         MainWindow = mainWindow;

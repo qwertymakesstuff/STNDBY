@@ -29,6 +29,13 @@
                        FontSize="46"
                        FontWeight="Bold"
                        HorizontalAlignment="Center"/>
+            <TextBlock x:Name="UpdateStatusText"
+                       Text="Checking GitHub for updates..."
+                       Foreground="#A9B7C8"
+                       FontSize="13"
+                       FontWeight="SemiBold"
+                       HorizontalAlignment="Center"
+                       Margin="0,10,0,0"/>
         </StackPanel>
 
         <Canvas Width="64"

@@ -11,7 +11,8 @@ STNDBY is a Windows standby dashboard inspired by iPhone StandBy mode. It gives 
 - Text time and custom message modules
 - YouTube Music / Windows media-session module with album art and playback controls
 - Hover volume slider, fullscreen button, close button, settings button, and credits button
-- Loading screen with STNDBY branding and a ticking clock loader
+- Loading screen with STNDBY branding, a ticking clock loader, and a GitHub version check
+- Settings for launching with Windows and starting in fullscreen
 - Offline theme backgrounds and core aesthetic themes
 - User-editable JSON themes with frosted module image overlays
 
@@ -25,6 +26,8 @@ STNDBY.exe
 
 Keep the included `themes`, `assets`, and `appsettings.json` files beside the executable. Those files are how STNDBY loads themes and offline backgrounds.
 
+On launch, STNDBY checks the GitHub `version.json` manifest and compares it with the app's built-in version. If the internet is unavailable, STNDBY still opens normally.
+
 ## Controls
 
 - `M`: change the right-side module
@@ -36,9 +39,18 @@ Keep the included `themes`, `assets`, and `appsettings.json` files beside the ex
 Hover corners for hidden controls:
 
 - Top-left: close STNDBY
-- Top-right: settings and theme selector
+- Top-right: settings, theme selector, launch with Windows, and fullscreen startup
 - Bottom-left: credits
 - Bottom-right: fullscreen
+
+## Settings
+
+Use the top-right settings button to change the active theme and toggle startup options:
+
+- `Start STNDBY with Windows` writes a current-user Windows startup entry for `STNDBY.exe`.
+- `Start in fullscreen` opens STNDBY directly in fullscreen the next time it launches.
+
+These settings are also stored in `appsettings.json` as `autoStartOnSystemStart` and `startFullscreen`.
 
 ## Themes
 

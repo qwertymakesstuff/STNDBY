@@ -6,7 +6,10 @@ namespace StandbyDesk;
 public partial class LoadingWindow : Window
 {
     private readonly DispatcherTimer _timer;
+    private readonly UpdateService _updateService = new();
     private double _angle;
+
+    public UpdateCheckResult? UpdateResult { get; private set; }
 
     public LoadingWindow()
     {
@@ -17,6 +20,19 @@ public partial class LoadingWindow : Window
         _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
         _timer.Tick += (_, _) => TickClock();
         _timer.Start();
+    }
+
+    public async Task CheckForUpdatesAsync()
+    {
+        UpdateStatusText.Text = "Checking GitHub for updates...";
+
+        var result = await _updateService.CheckAsync();
+        UpdateResult = result;
+
+        UpdateStatusText.Text = result.Message;
+        UpdateStatusText.Foreground = result.IsUpdateAvailable
+            ? new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(250, 204, 21))
+            : new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(169, 183, 200));
     }
 
     private void TickClock()
